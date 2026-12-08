@@ -5,23 +5,21 @@ import pandas as pd
 import matplotlib.pyplot as plt
 
 
-def wine_dataset_benchmark(array: list[float], **algorithms):
+def wine_dataset_benchmark(array: list[float], shuffles: int = 5, **algorithms):
     results = []
 
+    rand = random.Random(42)
+
     original_array = array.copy()
-    shuffled_array_1 = array.copy()
-    random.shuffle(shuffled_array_1)
-    shuffled_array_2 = array.copy()
-    random.shuffle(shuffled_array_2)
-    shuffled_array_3 = array.copy()
-    random.shuffle(shuffled_array_3)
 
     arrays = {
         "Original": original_array,
-        "Shuffled_1": shuffled_array_1,
-        "Shuffled_2": shuffled_array_2,
-        "Shuffled_3": shuffled_array_3,
     }
+
+    for i in range(shuffles):
+        shuffled = array.copy()
+        rand.shuffle(shuffled)
+        arrays[f"Shuffle_{i + 1}"] = shuffled
 
     for array_name, array_data in arrays.items():
         for algorithm_name, function in algorithms.items():
