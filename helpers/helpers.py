@@ -24,23 +24,25 @@ def wine_dataset_benchmark(array: list[float], shuffles: int = 5, **algorithms):
     for array_name, array_data in arrays.items():
         for algorithm_name, function in algorithms.items():
             start = perf_counter()
-            sorted_array, comparisons = function(array_data)
+            result = function(array_data)
+            sorted_array, comparisons = result[:2]
+            merges = result[2] if len(result) > 2 else None
             elapsed = perf_counter() - start
             record = {
                 "algorithm": algorithm_name,
                 "array_type": array_name,
                 "seconds": elapsed,
                 "comparisons": comparisons,
+                "merges": merges,
             }
             results.append(record)
     return pd.DataFrame(results)
 
 
-def performance_test(**algorithms):
-    # TODO: Docstring and annotations
+def performance_test(input_sizes: list[int] | None = None, **algorithms):
     records = []
 
-    array_sizes = list(range(50, 1001, 50))
+    array_sizes = input_sizes if input_sizes is not None else list(range(50, 1001, 50))
 
     for size in array_sizes:
         half = size // 2
@@ -61,7 +63,9 @@ def performance_test(**algorithms):
         for array_name, array_type in arrays.items():
             for algorithm_name, function in algorithms.items():
                 start = perf_counter()
-                sorted_array, comparisons = function(array_type)
+                result = function(array_type)
+                sorted_array, comparisons = result[:2]
+                merges = result[2] if len(result) > 2 else None
                 elapsed = perf_counter() - start
                 record = {
                     "algorithm": algorithm_name,
@@ -69,6 +73,7 @@ def performance_test(**algorithms):
                     "array_type": array_name,
                     "seconds": elapsed,
                     "comparisons": comparisons,
+                    "merges": merges,
                 }
                 records.append(record)
 
@@ -78,11 +83,9 @@ def performance_test(**algorithms):
 def plot_performance_results(
     results: pd.DataFrame, metric: str = "comparisons"
 ) -> None:
-    # TODO: Docstring and annotations
-    # TODO: Check the option of using different line styles for the different implementations
 
     line_styles = ["-", "--", "-.", ":", (0, (5, 1, 1, 1))]
-    fig, axes = plt.subplots(2, 2, figsize=(14, 10), sharey=True)
+    fig, axes = plt.subplots(2, 2, figsize=(12, 10), sharey=False)
     for ax, array_type in zip(
         axes.flat, ("Random", "Ordered", "Semi-sorted", "Reversed")
     ):
